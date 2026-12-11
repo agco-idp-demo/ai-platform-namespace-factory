@@ -1,0 +1,51 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: workspace-e2e-rc-10
+
+resources:
+  - https://github.com/agco-idp-demo/ai-platform-manifests-components//modules/kubernetes/bases/tenant-perimeter?ref=v0.0.3
+
+components:
+  - https://github.com/agco-idp-demo/ai-platform-manifests-components//modules/kubernetes/components/voxel51-api-egress?ref=v0.0.3
+  - https://github.com/agco-idp-demo/ai-platform-manifests-components//modules/kubernetes/components/mlflow-egress?ref=v0.0.3
+
+patches:
+  - target:
+      version: v1
+      kind: Namespace
+      name: workspace-tenant-template
+    patch: |-
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: workspace-e2e-rc-10
+        labels:
+          application_name: "agco-vision-platform"
+          business_unit: "ai-platform"
+          brand_alignment: "fendt"
+          billing_code: "cc-1001042"
+          cost_center: "1001042"
+          tenant: "e2e-rc-10"
+          owner: "maya_lin"
+          environment: "test"
+          managed_by: "argocd"
+          golden_path: "ml-modeling"
+  - target:
+      version: v1
+      kind: ResourceQuota
+      name: tenant-quota
+    patch: |-
+      apiVersion: v1
+      kind: ResourceQuota
+      metadata:
+        name: tenant-quota
+      spec:
+        hard:
+          requests.cpu: "16"
+          limits.cpu: "32"
+          requests.memory: "64Gi"
+          limits.memory: "128Gi"
+          requests.nvidia.com/gpu: "2"
+          limits.nvidia.com/gpu: "2"
+          requests.storage: "500Gi"
+          count/pods: "50"
